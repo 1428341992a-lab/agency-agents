@@ -14,7 +14,7 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 
 | 🤖 AI 智能體 | 🌏 英文版翻譯 | 🇨🇳 中國市場原創 | 🧠 支援工具 |
 |:---:|:---:|:---:|:---:|
-| **180** | **135** | **45** | **11 種** |
+| **180** | **135** | **45** | **13 種** |
 
 ---
 
@@ -28,7 +28,7 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 
 ### 方式一：一鍵安裝到你的 AI 工具
 
-支援 **11 種主流 AI 程式設計工具**，一條命令搞定：
+支援 **13 種主流 AI 程式設計工具**，一條命令搞定：
 
 ```bash
 # 自動檢測已安裝的工具，一鍵安裝
@@ -46,6 +46,8 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 ./scripts/install.sh --tool antigravity    # Antigravity
 ./scripts/install.sh --tool gemini-cli     # Gemini CLI
 ./scripts/install.sh --tool qwen           # Qwen Code
+./scripts/install.sh --tool codex          # Codex CLI
+./scripts/install.sh --tool qoder          # Qoder
 ```
 
 > 部分工具需要先執行 `./scripts/convert.sh` 轉換格式，詳見下方工具整合說明。
@@ -437,7 +439,7 @@ cp -r marketing/*.md ~/.claude/agents/
 
 ## 工具整合
 
-支援 **11 種主流 AI 程式設計工具**，透過 `scripts/` 目錄下的指令碼實現格式轉換和一鍵安裝。
+支援 **13 種主流 AI 程式設計工具**，透過 `scripts/` 目錄下的指令稿實現格式轉換和一鍵安裝。
 
 ### 支援的工具
 
@@ -454,6 +456,8 @@ cp -r marketing/*.md ~/.claude/agents/
 | **OpenCode** | `.opencode/agents/` | 專案級，需轉換 |
 | **Aider** | `CONVENTIONS.md` | 專案級，需轉換 |
 | **Windsurf** | `.windsurfrules` | 專案級，需轉換 |
+| **Codex CLI** | `.codex/agents/` | 專案級，需轉換 |
+| **Qoder** | `~/.qoder/agents/` 或 `.qoder/agents/` | 全域/專案級，需轉換 |
 
 ### 使用方法
 
@@ -623,6 +627,37 @@ cd /your/project
 cd /your/project
 /path/to/agency-agents-zh/scripts/install.sh --tool windsurf
 ```
+</details>
+
+<details>
+<summary><strong>Codex CLI</strong></summary>
+
+轉換為 OpenAI Codex CLI agent 檔案（TOML 格式）並安裝到專案目錄 `.codex/agents/`。
+
+```bash
+./scripts/convert.sh --tool codex
+cd /your/project
+/path/to/agency-agents-zh/scripts/install.sh --tool codex
+```
+
+在 Codex 中使用時，智能體會作為 subagent 被調用。也可以在 `AGENTS.md` 中引用。
+</details>
+
+<details>
+<summary><strong>Qoder</strong></summary>
+
+轉換為 Qoder SubAgent 格式（Markdown + YAML frontmatter）並安裝到 `~/.qoder/agents/`（全域）或專案目錄 `.qoder/agents/`。
+
+```bash
+./scripts/convert.sh --tool qoder
+./scripts/install.sh --tool qoder
+```
+
+在 Qoder 中使用：
+- **自動觸發**：用自然語言描述任務，Qoder 根據 description 自動選擇智能體
+- **手動觸發**：輸入 `/agent-name`（如 `/engineering-frontend-developer`）
+
+> 官方文件：https://docs.qoder.com/zh/extensions/subagent
 </details>
 
 ### 修改智能體後重新生成
