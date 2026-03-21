@@ -14,13 +14,13 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 
 | 🤖 AI 智能體 | 🌏 英文版翻譯 | 🇨🇳 中國市場原創 | 🧠 支援工具 |
 |:---:|:---:|:---:|:---:|
-| **180** | **135** | **45** | **13 種** |
+| **186** | **142** | **44** | **13 種** |
 
 ---
 
 ## 這是什麼？
 
-**180 個即插即用的 AI 專家人格**——每個都有獨特的專業技能、溝通風格和可落地的工作流，不是通用模板。
+**186 個即插即用的 AI 專家人格**——每個都有獨特的專業技能、溝通風格和可落地的工作流，不是通用模板。
 
 ---
 
@@ -50,7 +50,7 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 ./scripts/install.sh --tool qoder          # Qoder
 ```
 
-> 部分工具需要先執行 `./scripts/convert.sh` 轉換格式，詳見下方工具整合說明。
+> Claude Code 和 GitHub Copilot 可直接安裝；其他工具需先執行 `./scripts/convert.sh` 轉換格式。
 
 ### 🔥 OpenClaw 使用者快速上手
 
@@ -439,7 +439,7 @@ cp -r marketing/*.md ~/.claude/agents/
 
 ## 工具整合
 
-支援 **13 種主流 AI 程式設計工具**，透過 `scripts/` 目錄下的指令稿實現格式轉換和一鍵安裝。
+支援 **13 種主流 AI 程式設計工具**，透過 `scripts/` 目錄下的指令碼實現格式轉換和一鍵安裝。
 
 ### 支援的工具
 
@@ -462,13 +462,13 @@ cp -r marketing/*.md ~/.claude/agents/
 ### 使用方法
 
 ```bash
-# 第一步：轉換格式（Claude Code 和 Copilot 可跳過此步）
+# 第一步：轉換格式（Claude Code 和 GitHub Copilot 可跳過此步）
 ./scripts/convert.sh                    # 轉換為所有工具格式
-./scripts/convert.sh --tool openclaw    # 只轉換 OpenClaw 格式
+./scripts/convert.sh --tool cursor      # 只轉換 Cursor 格式
 
 # 第二步：安裝到本地
 ./scripts/install.sh                    # 自動檢測並安裝
-./scripts/install.sh --tool openclaw    # 安裝到指定工具
+./scripts/install.sh --tool cursor      # 安裝到指定工具
 
 # 檢查智能體檔案格式
 ./scripts/lint-agents.sh
@@ -567,13 +567,49 @@ cd /your/project
 <details>
 <summary><strong>Cursor</strong></summary>
 
-轉換為 Cursor rule 檔案並安裝到專案目錄 `.cursor/rules/`。
+每個智能體會變成一個 `.mdc` 規則檔案，安裝到專案目錄 `.cursor/rules/`。
 
+Cursor 使用 **「智慧匹配」模式**（`alwaysApply: false`）：AI 根據每個規則的 `description` 欄位自動判斷是否相關，相關時自動引用完整內容。
+
+**安裝：**
 ```bash
+# 第一步：轉換格式（在倉庫目錄執行）
 ./scripts/convert.sh --tool cursor
+
+# 第二步：安裝到專案（在你的專案目錄執行）
 cd /your/project
 /path/to/agency-agents-zh/scripts/install.sh --tool cursor
 ```
+
+**⚠️ 重要：建議精選安裝**
+
+全部安裝 186 個規則會導致 Cursor 需要掃描大量 description 來判斷相關性，**可能影響匹配準確度**。推薦做法：
+
+```bash
+# 方法一：全量安裝後刪除不需要的
+/path/to/agency-agents-zh/scripts/install.sh --tool cursor
+# 然後手動刪除 .cursor/rules/ 中不需要的 .mdc 檔案，保留 10-20 個常用的
+
+# 方法二：只複製你需要的智能體（轉換後）
+./scripts/convert.sh --tool cursor
+mkdir -p /your/project/.cursor/rules
+cp integrations/cursor/rules/engineering-frontend-developer.mdc /your/project/.cursor/rules/
+cp integrations/cursor/rules/engineering-code-reviewer.mdc /your/project/.cursor/rules/
+# ... 按需複製
+```
+
+**安裝後如何使用：**
+
+1. 安裝後 `.cursor/rules/` 中的 `.mdc` 檔案會自動被 Cursor 識別
+2. 在 Chat 或 Composer 中正常提問，Cursor **自動匹配**相關智能體：
+   ```
+   幫我審查這個元件的效能問題   → 自動匹配前端開發者
+   這段程式碼有安全漏洞嗎         → 自動匹配安全審計員
+   ```
+3. 也可以在 **Cursor Settings**（`Cmd+,`）→ **Rules** → **Project Rules** 中檢視所有規則
+4. 還可以在 Chat 中用 `@規則名` 手動指定引用某個智能體
+
+> **排查**：如果看不到規則，確認 `.cursor/rules/` 在專案根目錄、檔案副檔名是 `.mdc`、已重新開啟專案。
 </details>
 
 <details>
@@ -658,6 +694,7 @@ cd /your/project
 - **手動觸發**：輸入 `/agent-name`（如 `/engineering-frontend-developer`）
 
 > 官方文件：https://docs.qoder.com/zh/extensions/subagent
+在 Codex 中使用時，智能體會作為 subagent 被呼叫。也可以在 `AGENTS.md` 中引用。
 </details>
 
 ### 修改智能體後重新生成

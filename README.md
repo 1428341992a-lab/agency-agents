@@ -15,13 +15,13 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 
 | 🤖 AI 智能体 | 🌏 英文版翻译 | 🇨🇳 中国市场原创 | 🧠 支持工具 |
 |:---:|:---:|:---:|:---:|
-| **180** | **135** | **45** | **13 种** |
+| **186** | **142** | **44** | **13 种** |
 
 ---
 
 ## 这是什么？
 
-**180 个即插即用的 AI 专家人格**——每个都有独特的专业技能、沟通风格和可落地的工作流，不是通用模板。
+**186 个即插即用的 AI 专家人格**——每个都有独特的专业技能、沟通风格和可落地的工作流，不是通用模板。
 
 ---
 
@@ -51,7 +51,7 @@ Chinese community edition of [agency-agents](https://github.com/msitarzewski/age
 ./scripts/install.sh --tool qoder          # Qoder
 ```
 
-> 部分工具需要先运行 `./scripts/convert.sh` 转换格式，详见下方工具集成说明。
+> Claude Code 和 GitHub Copilot 可直接安装；其他工具需先运行 `./scripts/convert.sh` 转换格式。
 
 ### 🔥 OpenClaw 用户快速上手
 
@@ -463,13 +463,13 @@ cp -r marketing/*.md ~/.claude/agents/
 ### 使用方法
 
 ```bash
-# 第一步：转换格式（Claude Code 和 Copilot 可跳过此步）
+# 第一步：转换格式（Claude Code 和 GitHub Copilot 可跳过此步）
 ./scripts/convert.sh                    # 转换为所有工具格式
-./scripts/convert.sh --tool openclaw    # 只转换 OpenClaw 格式
+./scripts/convert.sh --tool cursor      # 只转换 Cursor 格式
 
 # 第二步：安装到本地
 ./scripts/install.sh                    # 自动检测并安装
-./scripts/install.sh --tool openclaw    # 安装到指定工具
+./scripts/install.sh --tool cursor      # 安装到指定工具
 
 # 检查智能体文件格式
 ./scripts/lint-agents.sh
@@ -568,13 +568,49 @@ cd /your/project
 <details>
 <summary><strong>Cursor</strong></summary>
 
-转换为 Cursor rule 文件并安装到项目目录 `.cursor/rules/`。
+每个智能体会变成一个 `.mdc` 规则文件，安装到项目目录 `.cursor/rules/`。
 
+Cursor 使用 **"智能匹配"模式**（`alwaysApply: false`）：AI 根据每个规则的 `description` 字段自动判断是否相关，相关时自动引用完整内容。
+
+**安装：**
 ```bash
+# 第一步：转换格式（在仓库目录运行）
 ./scripts/convert.sh --tool cursor
+
+# 第二步：安装到项目（在你的项目目录运行）
 cd /your/project
 /path/to/agency-agents-zh/scripts/install.sh --tool cursor
 ```
+
+**⚠️ 重要：建议精选安装**
+
+全部安装 186 个规则会导致 Cursor 需要扫描大量 description 来判断相关性，**可能影响匹配准确度**。推荐做法：
+
+```bash
+# 方法一：全量安装后删除不需要的
+/path/to/agency-agents-zh/scripts/install.sh --tool cursor
+# 然后手动删除 .cursor/rules/ 中不需要的 .mdc 文件，保留 10-20 个常用的
+
+# 方法二：只复制你需要的智能体（转换后）
+./scripts/convert.sh --tool cursor
+mkdir -p /your/project/.cursor/rules
+cp integrations/cursor/rules/engineering-frontend-developer.mdc /your/project/.cursor/rules/
+cp integrations/cursor/rules/engineering-code-reviewer.mdc /your/project/.cursor/rules/
+# ... 按需复制
+```
+
+**安装后如何使用：**
+
+1. 安装后 `.cursor/rules/` 中的 `.mdc` 文件会自动被 Cursor 识别
+2. 在 Chat 或 Composer 中正常提问，Cursor **自动匹配**相关智能体：
+   ```
+   帮我审查这个组件的性能问题   → 自动匹配前端开发者
+   这段代码有安全漏洞吗         → 自动匹配安全审计员
+   ```
+3. 也可以在 **Cursor Settings**（`Cmd+,`）→ **Rules** → **Project Rules** 中查看所有规则
+4. 还可以在 Chat 中用 `@规则名` 手动指定引用某个智能体
+
+> **排查**：如果看不到规则，确认 `.cursor/rules/` 在项目根目录、文件扩展名是 `.mdc`、已重新打开项目。
 </details>
 
 <details>
