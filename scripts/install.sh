@@ -21,6 +21,7 @@
 #   openclaw     -- 复制到 ~/.openclaw/agency-agents/
 #   qwen         -- 复制 SubAgent 到 .qwen/agents/（项目级）
 #   codex        -- 复制到 .codex/agents/（项目级）
+#   qoder        -- 复制到 .qoder/agents/（项目级）
 #   all          -- 安装所有已检测到的工具（默认）
 
 set -euo pipefail
@@ -44,7 +45,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 INTEGRATIONS="$REPO_ROOT/integrations"
 
-ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor trae aider windsurf qwen codex)
+ALL_TOOLS=(claude-code copilot antigravity gemini-cli opencode openclaw cursor trae aider windsurf qwen codex qoder)
 
 # --- 用法 ---
 usage() {
@@ -73,6 +74,7 @@ detect_openclaw()     { command -v openclaw >/dev/null 2>&1 || [[ -d "${HOME}/.o
 detect_windsurf()     { command -v windsurf >/dev/null 2>&1 || [[ -d "${HOME}/.codeium" ]]; }
 detect_qwen()         { command -v qwen >/dev/null 2>&1 || [[ -d "${HOME}/.qwen" ]]; }
 detect_codex()        { command -v codex >/dev/null 2>&1 || [[ -d "${HOME}/.codex" ]]; }
+detect_qoder()        { command -v qoder >/dev/null 2>&1 || [[ -d "${HOME}/.qoder" ]]; }
 
 is_detected() {
   case "$1" in
@@ -88,6 +90,7 @@ is_detected() {
     windsurf)    detect_windsurf    ;;
     qwen)        detect_qwen        ;;
     codex)       detect_codex       ;;
+    qoder)       detect_qoder       ;;
     *)           return 1 ;;
   esac
 }
@@ -105,6 +108,7 @@ tool_label() {
     windsurf)    printf "%-14s  %s" "Windsurf"     "(.windsurfrules)"       ;;
     qwen)        printf "%-14s  %s" "Qwen Code"    "(~/.qwen/agents)"       ;;
     codex)       printf "%-14s  %s" "Codex CLI"    "(.codex/agents)"        ;;
+    qoder)       printf "%-14s  %s" "Qoder"        "(.qoder/agents)"        ;;
   esac
 }
 
@@ -314,6 +318,25 @@ install_codex() {
   warn "Codex CLI: 项目级安装。请在项目根目录运行。"
 }
 
+install_qoder() {
+  local src="$INTEGRATIONS/qoder/agents"
+  local dest="${PWD}/.qoder/agents"
+  local count=0
+
+  [[ -d "$src" ]] || { err "integrations/qoder 不存在。请先运行 convert.sh --tool qoder"; return 1; }
+
+  mkdir -p "$dest"
+
+  local f
+  while IFS= read -r -d '' f; do
+    cp "$f" "$dest/"
+    (( count++ )) || true
+  done < <(find "$src" -maxdepth 1 -name "*.md" -print0)
+
+  ok "Qoder: $count 个智能体 -> $dest"
+  warn "Qoder: 项目级安装。请在项目根目录运行。"
+}
+
 install_tool() {
   case "$1" in
     claude-code) install_claude_code ;;
@@ -328,6 +351,7 @@ install_tool() {
     windsurf)    install_windsurf    ;;
     qwen)        install_qwen        ;;
     codex)       install_codex       ;;
+    qoder)       install_qoder       ;;
   esac
 }
 
